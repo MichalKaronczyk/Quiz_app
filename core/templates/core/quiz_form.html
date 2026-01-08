@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ quiz.title }}</title>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; background-color: #f0f2f5; }
+        .quiz-container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h1 { border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .question { margin-bottom: 20px; padding: 15px; border: 1px solid #e0e0e0; border-radius: 8px; background: #fafafa; }
+        .question h3 { margin-top: 0; }
+        .form-group { margin-top: 10px; }
+        input[type="text"], textarea { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        button { background-color: #1a73e8; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #1557b0; }
+        label { display: block; margin-bottom: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <h1>{{ quiz.title }}</h1>
+        <p>{{ quiz.description }}</p>
+        
+        <form method="post">
+            {% csrf_token %}
+            {% for question in quiz.questions.all %}
+                <div class="question">
+                    <h3>{{ question.text }}</h3>
+                    <div class="form-group">
+                        {% if question.question_type == 'text' %}
+                            <input type="text" name="question_{{ question.id }}_text" required>
+                        {% elif question.question_type == 'choice' %}
+                            {% for choice in question.choices.all %}
+                                <label>
+                                    <input type="radio" name="question_{{ question.id }}_choice" value="{{ choice.id }}" required>
+                                    {{ choice.text }}
+                                </label>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+            <button type="submit">Submit</button>
+        </form>
+    </div>
+</body>
+</html>
